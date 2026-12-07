@@ -18,7 +18,7 @@
 // ================================================================
 var rule = {
     title: '555电影[网页]',
-    host: 'https://www.555k16.com',
+    host: 'https://555k40.com',
     homeUrl: '/',
     url: '/vodshow/fyfilter',
     searchUrl: '/vodsearch/**----------fypage---.html',
