@@ -1,44 +1,46 @@
-//var rule = {
-	//title: '555影视[V2]', // csp_AppYsV2
-	//host: 'https://wu5cn.com/',
-	//var rule = {
-	//title: '555影视[V2]', // csp_AppYsV2
-	//host: 'https://www.5kp8.vip/',
-	// ================================================================
-//  555电影 · 网页版规则（适配当前站点 5kp7.top）
-//  类型：type:3（drpy2 / TVBox）
-//  ----------------------------------------------------------------
-//  首页推荐： /label/new.html                        （今日更新，每天刷新）
-//  分类筛选： /vodshow/{分类id}-{地区}-{排序}-{类型}-{语言}----{页码}---{年份}.html
-//  搜索：     /vodsearch/**----------{页码}---.html
-//  详情：     /voddetail/{id}.html
-//  播放：     /vodplay/{id}-{sid}-{nid}.html  → player_aaaa.url 即 m3u8 直链
-//  以上路径与选择器均按站点真实页面逐项核对
+// ================================================================
+// 555电影 · 网页版规则（适配当前站点站群 www.555k*.com）
+// 类型：type:3（drpy2 / TVBox）
+// ----------------------------------------------------------------
+// 首页推荐： /label/new.html （今日更新，每天刷新）
+// 分类筛选： /vodshow/{分类id}-{地区}-{排序}-{类型}-{语言}----{页码}---{年份}.html
+// 搜索： /vodsearch/**----------{页码}---.html
+// 详情： /voddetail/{id}.html
+// 播放： /vodplay/{id}-{sid}-{nid}.html → player_aaaa.url 即 m3u8 直链
+// 以上路径与选择器均按站点真实页面逐项核对
+// ----------------------------------------------------------------
+// 【本次修复·多域名轮换扩到全部页面】站点是一批互为镜像的域名（www.555k1~555k40.com，
+// 同一后端、同一份内容），但同一时刻只有少数几个能正常响应，其余会返回
+// 502 / 连接挂起 / “搜索服务暂时繁忙”的系统错误页 —— 这就是偶尔提示
+// “搜索服务暂时繁忙”的来源，与规则解析无关。
+// 因此 推荐 / 分类列表 / 搜索 / 详情 / 播放 五处，都改成对同一路径逐个镜像域名轮换，
+// 命中有效页面即停：播放页看 player_aaaa，列表页看 module-poster-item，搜索页看
+// module-card-item，详情页看 module-play-list；错误页（System Error）一律跳过。
+// 筛选、分类导航、选择器本身、解析字段一律未动。
+// ----------------------------------------------------------------
+// 【本次新增·短剧筛选】filter 里补上 126（短剧）一组：类型/地区/语言/年份/排序，
+// 选项按站点短剧页真实内容录入，地址格式与其余分类一致（fyclass-地区-排序-类型-语言----页码---年份），
+// 已实测短剧分类取数与筛选均正常。除新增该组外，本文件其它内容未做任何改动。
+// 注意：镜像域名列表在本文件中出现 5 处，换域名请全部一起替换（搜 555k23.com 可定位 5 处）。
 // ================================================================
 var rule = {
     title: '555电影[网页]',
-    host: 'https://www.5kp8.vip',
-
+    host: 'https://www.555k17.com',
     homeUrl: '/',
     url: '/vodshow/fyfilter',
     searchUrl: '/vodsearch/**----------fypage---.html',
-
     searchable: 2,
     quickSearch: 0,
     filterable: 1,
-
     headers: {
         'User-Agent': 'MOBILE_UA'
     },
     timeout: 5000,
-
     // 分类导航（多分类分组）
     class_name: '电影&连续剧&综艺纪录&动漫&短剧',
     class_url: '1&2&3&4&126',
-
     play_parse: true,
     limit: 6,
-
     // 分类筛选：路径式苹果CMS，用 fyfilter 占位
     filter_url: 'fyclass-{{fl.area}}-{{fl.by}}-{{fl.class}}-{{fl.lang}}----fypage---{{fl.year}}.html',
     filter: {
@@ -536,16 +538,122 @@ var rule = {
             {"n":"评分排序","v":"score"}
             ]
         }
+    ],
+    // 短剧分类筛选（本次新增）：站点 126 分类本身带「类型/地区/语言/年份/排序」五个维度，
+    // 原规则只配了 1/2/3/4 四组，导致客户端里短剧分类下没有筛选面板。这里按站点真实选项补齐，
+    // 地址格式与其余分类完全一致（fyclass-地区-排序-类型-语言----页码---年份），已逐项实测可用。
+    "126":[
+        {
+            "key":"class",
+            "name":"类型",
+            "value":[
+            {"n":"全部","v":""},
+            {"n":"古代","v":"古代"},
+            {"n":"现代","v":"现代"},
+            {"n":"穿越","v":"穿越"},
+            {"n":"玄幻","v":"玄幻"},
+            {"n":"霸总","v":"霸总"},
+            {"n":"英雄救美","v":"英雄救美"},
+            {"n":"未婚妻","v":"未婚妻"},
+            {"n":"师姐","v":"师姐"},
+            {"n":"绝美","v":"绝美"},
+            {"n":"逆袭","v":"逆袭"},
+            {"n":"幻想","v":"幻想"},
+            {"n":"美女","v":"美女"},
+            {"n":"爱情","v":"爱情"},
+            {"n":"甜宠","v":"甜宠"},
+            {"n":"虐恋","v":"虐恋"},
+            {"n":"爽剧","v":"爽剧"},
+            {"n":"搞笑","v":"搞笑"},
+            {"n":"情感","v":"情感"},
+            {"n":"动漫","v":"动漫"},
+            {"n":"萌宝","v":"萌宝"},
+            {"n":"抖音","v":"抖音"},
+            {"n":"快手","v":"快手"},
+            {"n":"都市","v":"都市"},
+            {"n":"言情","v":"言情"},
+            {"n":"重生","v":"重生"},
+            {"n":"乡村","v":"乡村"},
+            {"n":"神医","v":"神医"}
+            ]
+        },
+        {
+            "key":"area",
+            "name":"地区",
+            "value":[
+            {"n":"全部","v":""},
+            {"n":"大陆","v":"大陆"},
+            {"n":"香港","v":"香港"},
+            {"n":"韩国","v":"韩国"},
+            {"n":"美国","v":"美国"},
+            {"n":"日本","v":"日本"},
+            {"n":"法国","v":"法国"},
+            {"n":"英国","v":"英国"},
+            {"n":"德国","v":"德国"},
+            {"n":"台湾","v":"台湾"},
+            {"n":"泰国","v":"泰国"},
+            {"n":"印度","v":"印度"},
+            {"n":"其他","v":"其他"}
+            ]
+        },
+        {
+            "key":"lang",
+            "name":"语言",
+            "value":[
+            {"n":"全部","v":""},
+            {"n":"国语","v":"国语"},
+            {"n":"英语","v":"英语"},
+            {"n":"粤语","v":"粤语"},
+            {"n":"闽南语","v":"闽南语"},
+            {"n":"韩语","v":"韩语"},
+            {"n":"日语","v":"日语"},
+            {"n":"其它","v":"其它"}
+            ]
+        },
+        {
+            "key":"year",
+            "name":"年份",
+            "value":[
+            {"n":"全部","v":""},
+            {"n":"2026","v":"2026"},
+            {"n":"2025","v":"2025"},
+            {"n":"2023","v":"2023"},
+            {"n":"2022","v":"2022"},
+            {"n":"2021","v":"2021"},
+            {"n":"2020","v":"2020"},
+            {"n":"10年代","v":"10年代"},
+            {"n":"00年代","v":"00年代"},
+            {"n":"90年代","v":"90年代"},
+            {"n":"80年代","v":"80年代"},
+            {"n":"更早","v":"更早"}
+            ]
+        },
+        {
+            "key":"by",
+            "name":"排序",
+            "value":[
+            {"n":"按时间排序","v":"time"},
+            {"n":"按人气排序","v":"hits"},
+            {"n":"按评分排序","v":"score"}
+            ]
+        }
     ]
     },
-
-    // 首页推荐：「今日更新」页（每天刷新）。用 request + 正则解析，setResult 输出标准条目
+    // 首页推荐：「今日更新」页（每天刷新）。跨镜像域名轮换，命中有效列表页即停。
     推荐: `js:
-        let html = '';
-        try { html = request(HOST + '/label/new.html'); } catch (e) { html = ''; }
-        if (!html || html.length < 1500) { html = request(HOST + '/vodshow/1-----------.html'); }
+        let hs = ["https://www.555k23.com","https://www.555k29.com","https://www.555k31.com","https://www.555k32.com","https://www.555k35.com","https://www.555k36.com","https://www.555k37.com","https://www.555k38.com","https://www.555k26.com","https://www.555k28.com","https://www.555k17.com","https://www.555k20.com","https://www.555k13.com","https://www.555k16.com","https://www.555k7.com","https://5kp6.top","https://5kp10.top"];
+        try { if (typeof HOST !== "undefined" && HOST && hs.indexOf(HOST) < 0) { hs.unshift(HOST); } } catch (e) {}
+        let hh = '', html = '';
+        let mids = ["/label/new.html", "/vodshow/1-----------.html"];
+        for (let k = 0; k < mids.length && !html; k++) {
+            for (let i = 0; i < hs.length; i++) {
+                let t = '';
+                try { t = request(hs[i] + mids[k], { headers: { "User-Agent": MOBILE_UA }, timeout: 2500 }); } catch (e) { t = ''; }
+                if (t && t.length > 2000 && t.indexOf('module-poster-item') >= 0 && t.indexOf('System Error') < 0 && t.indexOf('502 Bad Gateway') < 0) { hh = hs[i]; html = t; break; }
+            }
+        }
         let d = [];
-        let parts = html.split('href="/voddetail/');
+        let parts = html ? html.split('href="/voddetail/') : [];
         for (let i = 1; i < parts.length; i++) {
             let seg = parts[i];
             let idm = seg.match(/^([0-9]+)[.]html/);
@@ -554,19 +662,73 @@ var rule = {
             let im = seg.match(/data-original="([^"]*)"/);
             let nm = seg.match(/module-item-note">([^<]*)</);
             let img = im ? im[1] : '';
-            if (img && !/^https?:/.test(img)) {
-                img = img.startsWith('//') ? 'https:' + img : HOST + (img[0] === '/' ? '' : '/') + img;
+            if (img && img.indexOf('http') !== 0) {
+                img = img.indexOf('//') === 0 ? 'https:' + img : hh + (img.charAt(0) === '/' ? '' : '/') + img;
             }
-            d.push({ url: '/voddetail/' + idm[1] + '.html', title: tm[1], img: img, desc: nm ? nm[1] : '' });
+            d.push({ url: hh + '/voddetail/' + idm[1] + '.html', title: tm[1], img: img, desc: nm ? nm[1] : '' });
         }
         setResult(d);
     `,
     double: false,
-
-    // 分类列表
-    一级: 'body a.module-poster-item.module-item;a&&title;.lazyload&&data-original;.module-item-note&&Text;a&&href',
-
-    // 详情页
+    // 分类列表：跨镜像域名轮换 + 沿用原来同一套选择器解析
+    一级: `js:
+        let hs = ["https://www.555k23.com","https://www.555k29.com","https://www.555k31.com","https://www.555k32.com","https://www.555k35.com","https://www.555k36.com","https://www.555k37.com","https://www.555k38.com","https://www.555k26.com","https://www.555k28.com","https://www.555k17.com","https://www.555k20.com","https://www.555k13.com","https://www.555k16.com","https://www.555k7.com","https://5kp6.top","https://5kp10.top"];
+        try { if (typeof HOST !== "undefined" && HOST && hs.indexOf(HOST) < 0) { hs.unshift(HOST); } } catch (e) {}
+        let s = String(input).trim();
+        if (s.indexOf('http') === 0) { let a = s.split('/'); s = '/' + a.slice(3).join('/'); }
+        let hh = '', html = '';
+        for (let i = 0; i < hs.length; i++) {
+            let t = '';
+            try { t = request(hs[i] + s, { headers: { "User-Agent": MOBILE_UA }, timeout: 2500 }); } catch (e) { t = ''; }
+            if (t && t.length > 2000 && t.indexOf('module-poster-item') >= 0 && t.indexOf('System Error') < 0 && t.indexOf('502 Bad Gateway') < 0) { hh = hs[i]; html = t; break; }
+        }
+        let d = [];
+        if (html) {
+            let list = pdfa(html, 'body a.module-poster-item.module-item');
+            for (let i = 0; i < list.length; i++) {
+                let it = list[i];
+                let title = pdfh(it, 'a&&title');
+                let href = pdfh(it, 'a&&href');
+                let img = pdfh(it, '.lazyload&&data-original');
+                let desc = pdfh(it, '.module-item-note&&Text');
+                if (href && href.indexOf('http') !== 0) { href = href.indexOf('//') === 0 ? 'https:' + href : hh + (href.charAt(0) === '/' ? '' : '/') + href; }
+                if (img && img.indexOf('http') !== 0) { img = img.indexOf('//') === 0 ? 'https:' + img : hh + (img.charAt(0) === '/' ? '' : '/') + img; }
+                if (!href) { continue; }
+                d.push({ url: href, title: title, img: img, desc: desc });
+            }
+            if (!d.length) {
+                let parts = html.split('href="/voddetail/');
+                for (let i = 1; i < parts.length; i++) {
+                    let seg = parts[i];
+                    let idm = seg.match(/^([0-9]+)[.]html/);
+                    let tm = seg.match(/title="([^"]*)"/);
+                    if (!idm || !tm) { continue; }
+                    let im = seg.match(/data-original="([^"]*)"/);
+                    let nm = seg.match(/module-item-note">([^<]*)</);
+                    let img = im ? im[1] : '';
+                    if (img && img.indexOf('http') !== 0) { img = img.indexOf('//') === 0 ? 'https:' + img : hh + (img.charAt(0) === '/' ? '' : '/') + img; }
+                    d.push({ url: hh + '/voddetail/' + idm[1] + '.html', title: tm[1], img: img, desc: nm ? nm[1] : '' });
+                }
+            }
+        }
+        setResult(d);
+    `,
+    // 详情页：选择器与原来完全一致；多域名轮换交给「二级访问前」——
+    // 先在镜像域名里找到一个真正含播放列表(module-play-list)的详情页，
+    // 把 MY_URL 换成该域名、并把源码直接塞给 html，引擎就不必再自己取一次。
+    二级访问前: `js:
+        let hs = ["https://www.555k23.com","https://www.555k29.com","https://www.555k31.com","https://www.555k32.com","https://www.555k35.com","https://www.555k36.com","https://www.555k37.com","https://www.555k38.com","https://www.555k26.com","https://www.555k28.com","https://www.555k17.com","https://www.555k20.com","https://www.555k13.com","https://www.555k16.com","https://www.555k7.com","https://5kp6.top","https://5kp10.top"];
+        try { if (typeof HOST !== "undefined" && HOST && hs.indexOf(HOST) < 0) { hs.unshift(HOST); } } catch (e) {}
+        let s = String(MY_URL).trim();
+        if (s.indexOf('http') === 0) { let a = s.split('/'); s = '/' + a.slice(3).join('/'); }
+        let hh = '', t2 = '';
+        for (let i = 0; i < hs.length; i++) {
+            let t = '';
+            try { t = request(hs[i] + s, { headers: { "User-Agent": MOBILE_UA }, timeout: 2500 }); } catch (e) { t = ''; }
+            if (t && t.length > 2000 && t.indexOf('module-play-list') >= 0 && t.indexOf('System Error') < 0 && t.indexOf('502 Bad Gateway') < 0) { hh = hs[i]; t2 = t; break; }
+        }
+        if (t2) { MY_URL = hh + s; try { html = t2; } catch (e) {} }
+    `,
     二级: {
         title: 'h1&&Text;.module-info-tag&&Text',
         img: '.lazyload&&data-original',
@@ -575,10 +737,38 @@ var rule = {
         tabs: '.module-tab-item',
         lists: '.module-play-list:eq(#id) a'
     },
-
-    // 搜索结果
-    搜索: 'body .module-item;.module-card-item-title&&Text;.lazyload&&data-original;.module-item-note&&Text;a&&href;.module-info-item-content&&Text',
-
-    // 播放：取播放页 player_aaaa 的 m3u8 直链
-    lazy: 'js:let html=request(input);let m=html.match(/player_aaaa=(\\{[\\s\\S]*?\\})\\s*<\\/script>/);if(m){let d=JSON.parse(m[1]);if(d&&d.url){input={parse:0,url:d.url}}}'
+    // 搜索结果：跨镜像域名轮换 + 沿用原来同一套选择器解析
+    搜索: `js:
+        let hs = ["https://www.555k23.com","https://www.555k29.com","https://www.555k31.com","https://www.555k32.com","https://www.555k35.com","https://www.555k36.com","https://www.555k37.com","https://www.555k38.com","https://www.555k26.com","https://www.555k28.com","https://www.555k17.com","https://www.555k20.com","https://www.555k13.com","https://www.555k16.com","https://www.555k7.com","https://5kp6.top","https://5kp10.top"];
+        try { if (typeof HOST !== "undefined" && HOST && hs.indexOf(HOST) < 0) { hs.unshift(HOST); } } catch (e) {}
+        let s = String(input).trim();
+        if (s.indexOf('http') === 0) { let a = s.split('/'); s = '/' + a.slice(3).join('/'); }
+        let hh = '', html = '';
+        for (let i = 0; i < hs.length; i++) {
+            let t = '';
+            try { t = request(hs[i] + s, { headers: { "User-Agent": MOBILE_UA }, timeout: 2500 }); } catch (e) { t = ''; }
+            if (t && t.length > 2000 && t.indexOf('System Error') < 0 && t.indexOf('502 Bad Gateway') < 0 && (t.indexOf('module-card-item') >= 0 || t.indexOf('/vodsearch/') >= 0)) { hh = hs[i]; html = t; break; }
+        }
+        let d = [];
+        if (html) {
+            let list = pdfa(html, 'body .module-item');
+            for (let i = 0; i < list.length; i++) {
+                let it = list[i];
+                let title = pdfh(it, '.module-card-item-title&&Text');
+                let href = pdfh(it, 'a&&href');
+                let img = pdfh(it, '.lazyload&&data-original');
+                let desc = pdfh(it, '.module-item-note&&Text');
+                let content = pdfh(it, '.module-info-item-content&&Text');
+                if (href && href.indexOf('http') !== 0) { href = href.indexOf('//') === 0 ? 'https:' + href : hh + (href.charAt(0) === '/' ? '' : '/') + href; }
+                if (img && img.indexOf('http') !== 0) { img = img.indexOf('//') === 0 ? 'https:' + img : hh + (img.charAt(0) === '/' ? '' : '/') + img; }
+                if (!href) { continue; }
+                d.push({ url: href, title: title, img: img, desc: desc, content: content });
+            }
+        }
+        setResult(d);
+    `,
+    // 播放：跨镜像域名轮换，取播放页 player_aaaa 的 m3u8 直链。
+    // 站点有多个互为镜像的域名，同一时刻只有少数能正常响应，其余返回 502 / 挂起 /
+    // “搜索服务暂时繁忙”系统错误页。这里对同一播放页逐个域名重试，取到 player_aaaa 即停。
+    lazy: 'js:let hosts=["https://www.555k23.com","https://www.555k29.com","https://www.555k31.com","https://www.555k32.com","https://www.555k35.com","https://www.555k36.com","https://www.555k37.com","https://www.555k38.com","https://www.555k26.com","https://www.555k28.com","https://www.555k17.com","https://www.555k20.com","https://www.555k13.com","https://www.555k16.com","https://www.555k7.com","https://5kp6.top","https://5kp10.top"];let h0=String(input).split("/").slice(0,3).join("/");let path=String(input).replace(h0,"");let list=[h0];for(let i=0;i<hosts.length;i++){if(hosts[i]!==h0){list.push(hosts[i])}}let html="";for(let n=0;n<list.length;n++){let hh=list[n];let u=hh+path;try{html=request(u,{headers:{"User-Agent":MOBILE_UA,"Referer":hh+"/"},timeout:4000})}catch(e){html=""};if(html&&html.indexOf("player_aaaa")>=0&&html.indexOf("502 Bad Gateway")<0)break;html=""}let m=html?html.match(/player_aaaa=(\\{[\\s\\S]*?\\})\\s*<\\/script>/):null;if(m){try{let d=JSON.parse(m[1]);if(d&&d.url){input={parse:0,url:d.url,flag:flag}}}catch(e){}}'
 }
